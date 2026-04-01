@@ -33,9 +33,11 @@ public class Keyboard {
         text = text.replace("\\\\n", "\0")
                 .replace(FLAG_ENTER, "\n")
                 .replace("\0", "\\n");
-        if (setTextByAccessibility(text, true)) {
-            return;
-        }
+        // Use clipboard+paste instead of Accessibility API for text input.
+        // The Accessibility path reads existing field content via getText(),
+        // which returns hint/placeholder text on some apps (e.g. X/Twitter),
+        // causing it to be prepended to the input. Clipboard+paste avoids
+        // this by not reading existing content at all.
         if (setClipboardText(text)) {
             pasteClipboard();
         }
